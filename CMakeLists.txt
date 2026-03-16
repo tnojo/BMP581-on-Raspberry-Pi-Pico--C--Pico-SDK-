@@ -23,6 +23,7 @@ if (EXISTS ${picoVscode})
     include(${picoVscode})
 endif()
 # ====================================================================================
+
 set(PICO_BOARD weact_studio_rp2350b_core CACHE STRING "Board type")
 
 # Pull in Raspberry Pi Pico SDK (must be before project)
@@ -33,42 +34,63 @@ project(bmp581_test C CXX ASM)
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
-# Add executable. Default name is the project name, version 0.1
-
-add_executable(bmp581_test bmp581_test.c )
-
-# ==========ここで新しいライブラリを追加==========
+# ===== ライブラリ追加 =====
 add_subdirectory(lib/bmp581)
+add_subdirectory(lib/bme280)
 
+# ===== bmp581_test =====
+add_executable(bmp581_test
+    bmp581_test.c
+)
 
 pico_set_program_name(bmp581_test "bmp581_test")
 pico_set_program_version(bmp581_test "0.1")
 
-# Modify the below lines to enable/disable output over UART/USB
 pico_enable_stdio_uart(bmp581_test 0)
 pico_enable_stdio_usb(bmp581_test 1)
 
-# Add the standard library to the build
 target_link_libraries(bmp581_test
-        pico_stdlib
-         bmp581)
-
-# Add the standard include files to the build
-target_include_directories(bmp581_test PRIVATE
-        ${CMAKE_CURRENT_LIST_DIR}
+    pico_stdlib
+    hardware_spi
+    hardware_i2c
+    bmp581
 )
 
-# Add any user requested libraries
-target_link_libraries(bmp581_test 
-        hardware_spi
-        hardware_i2c
-        )
-
-pico_add_extra_outputs(bmp581_test)
+target_include_directories(bmp581_test PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}
+)
 
 target_compile_definitions(bmp581_test PRIVATE
     PICO_STDIO_ENABLE_CRLF_SUPPORT=1
     PICO_PRINTF_SUPPORT_FLOAT=1
 )
 
+pico_add_extra_outputs(bmp581_test)
 
+# ===== bme280_test =====
+add_executable(bme280_test
+    bme280_test.c
+)
+
+pico_set_program_name(bme280_test "bme280_test")
+pico_set_program_version(bme280_test "0.1")
+
+pico_enable_stdio_uart(bme280_test 0)
+pico_enable_stdio_usb(bme280_test 1)
+
+target_link_libraries(bme280_test
+    pico_stdlib
+    hardware_i2c
+    bme280
+)
+
+target_include_directories(bme280_test PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}
+)
+
+target_compile_definitions(bme280_test PRIVATE
+    PICO_STDIO_ENABLE_CRLF_SUPPORT=1
+    PICO_PRINTF_SUPPORT_FLOAT=1
+)
+
+pico_add_extra_outputs(bme280_test)
